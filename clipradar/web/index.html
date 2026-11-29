@@ -361,6 +361,7 @@ function drawClips(c, j) {
       el('video', {src: `/media/${j.id}/${k.file}${v}`, poster: `/media/${j.id}/${k.thumb}${v}`, controls: '', preload: 'none', playsinline: ''}),
       el('div', {class: 'clip-body'},
         el('div', {class: 'clip-title'}, em, ti),
+        k.tg && k.tg.startsWith('error') ? el('div', {class: 'clip-meta', style: 'color:var(--live)', text: '✈ ' + k.tg.slice(7)}) : null,
         el('div', {class: 'clip-meta', text: `${clock(k.start)} – ${clock(k.end)} · ${k.kinds.map(x => (KINDS[x] || {}).emoji || '').join(' ')} ${k.kinds.map(x => (KINDS[x] || {}).label || x).join(', ')}`, title: k.text || ''}),
         el('div', {class: 'clip-actions'},
           el('a', {class: 'btn small', href: `/media/${j.id}/${k.file}?download=1`, text: '⬇ Descargar'}), save,

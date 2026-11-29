@@ -141,6 +141,20 @@ def main() -> None:
         job = run_job(LIVE_URL, "live", 60)
         assert job.status in ("done", "stopped") and job.duration > 10, job.message
 
+    @step("8. Telegram (envia un clip de prueba si ya lo configuraste)")
+    def _():
+        from . import telegram
+
+        pub = telegram.public()
+        out(f"configurado: {pub['configured']}  token guardado: {pub['has_token']}  chat_id: {pub['chat_id'] or '(vacio)'}  automatico: {pub['auto_send']}")
+        if not pub["has_token"]:
+            out("Aun no hay token: abre ClipRadar > 'Enviar los clips a Telegram' y pegalo ahi.")
+            return
+        assert pub["chat_id"], "Falta el Chat ID: pulsa 'Detectar Chat ID' en ClipRadar (antes escribele 'hola' a tu bot)"
+        out(f"bot: @{telegram.test()}  (mensaje de prueba enviado)")
+        telegram.send_video(work / "clip.mp4", "ClipRadar: video de prueba")
+        out("video de prueba enviado: revisa tu Telegram")
+
     out("\n=== RESUMEN ===")
     for name, ok in results:
         out(f"{'OK   ' if ok else 'FALLO'} {name}")
