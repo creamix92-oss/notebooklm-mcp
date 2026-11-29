@@ -36,6 +36,15 @@ Se abre `http://localhost:8787`. La primera vez que uses sonidos o voz se descar
 3. *Empezar a clipear*. Cada clip se puede reproducir, retitular (re-renderiza), descargar o borrar.
    En videos grabados también puedes crear clips manuales por rango (`1:23` → `1:50`).
 
+## Enviar los clips a Telegram
+
+1. En Telegram abre **@BotFather**, escribe `/newbot` y copia el **token**.
+2. Abre tu bot, pulsa **Iniciar** y escríbele «hola».
+3. En ClipRadar abre *Enviar los clips a Telegram*, pega el token, pulsa **Detectar Chat ID** y luego **Enviar prueba**.
+4. Marca *Enviar cada clip nuevo automáticamente*, o usa el botón **✈ Telegram** de cada clip.
+
+El token se guarda solo en `data/telegram.json` de tu PC. Telegram limita los bots a 50 MB por video.
+
 ## Ajustes (variables de entorno)
 
 | Variable | Por defecto | Uso |

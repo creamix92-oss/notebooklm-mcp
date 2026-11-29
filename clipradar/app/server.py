@@ -13,7 +13,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
-from . import ff
+from . import ff, telegram
 from .audio_events import HYPE, SOUND_GROUPS, yamnet_status
 from .config import JOBS_DIR, WEB_DIR
 from .jobs import DEFAULTS, Job, Manager, clean_settings
@@ -32,6 +32,12 @@ class NewJob(BaseModel):
 class TitleEdit(BaseModel):
     title: str = ""
     emoji: str = ""
+
+
+class TelegramCfg(BaseModel):
+    token: str | None = None
+    chat_id: str | None = None
+    auto_send: bool | None = None
 
 
 class ManualClip(BaseModel):
@@ -137,6 +143,45 @@ def manual_clip(job_id: str, body: ManualClip) -> dict:
         return _job(job_id).manual_clip(body.start, body.end, body.title, body.emoji)
     except RuntimeError as exc:
         raise HTTPException(400, str(exc))
+
+
+@app.get("/api/telegram")
+def telegram_get() -> dict:
+    return telegram.public()
+
+
+@app.put("/api/telegram")
+def telegram_put(body: TelegramCfg) -> dict:
+    return telegram.save(body.token, body.chat_id, body.auto_send)
+
+
+@app.post("/api/telegram/test")
+def telegram_test() -> dict:
+    try:
+        return {"ok": True, "bot": telegram.test()}
+    except RuntimeError as exc:
+        raise HTTPException(400, str(exc))
+
+
+@app.post("/api/telegram/detect")
+def telegram_detect() -> dict:
+    try:
+        chats = telegram.detect_chat()
+    except RuntimeError as exc:
+        raise HTTPException(400, str(exc))
+    if not chats:
+        raise HTTPException(400, "Aún no hay mensajes: abre tu bot en Telegram, pulsa Iniciar, escríbele «hola» y vuelve a probar")
+    if len(chats) == 1:
+        telegram.save(None, chats[0]["id"], None)
+    return {"chats": chats, "saved": len(chats) == 1}
+
+
+@app.post("/api/jobs/{job_id}/clips/{clip_id}/telegram")
+def clip_telegram(job_id: str, clip_id: str) -> dict:
+    try:
+        return _job(job_id).send_telegram(clip_id)
+    except KeyError:
+        raise HTTPException(404, "Clip no encontrado")
 
 
 def _safe_name(clip: dict) -> str:

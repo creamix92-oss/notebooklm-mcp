@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import ff
+from . import ff, telegram
 from .audio_events import SOUND_GROUPS, Hit, detect_hype, detect_sounds, yamnet_status
 from .config import JOBS_DIR, SAMPLE_RATE
 from .moments import Moment, build_moments, make_title
@@ -346,6 +346,23 @@ class Job:
         with self.lock:
             self.clips.append(clip)
             self.clips.sort(key=lambda c: c["start"])
+        self.save()
+        if telegram.load()["auto_send"] and telegram.public()["configured"]:
+            threading.Thread(target=self.send_telegram, args=(cid,), daemon=True).start()
+        return clip
+
+    def send_telegram(self, clip_id: str) -> dict:
+        """Envía un clip a Telegram y deja el resultado en clip['tg']."""
+        clip = next((c for c in self.clips if c["id"] == clip_id), None)
+        if clip is None:
+            raise KeyError(clip_id)
+        clip["tg"] = "sending"
+        try:
+            telegram.send_video(self.dir / clip["file"], telegram.caption_for(clip))
+            clip["tg"] = "sent"
+        except Exception as exc:
+            clip["tg"] = "error: " + str(exc)[:200]
+            self.say("⚠ Telegram: " + str(exc)[:200])
         self.save()
         return clip
 
